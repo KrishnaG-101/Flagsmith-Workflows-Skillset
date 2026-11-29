@@ -1,0 +1,21 @@
+name: Flagsmith Release Gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  flagsmith-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flagsmith CLI
+        run: curl -fsSL https://get.flagsmith.com | sh
+
+      - name: Verify Flag Gate
+        env:
+          FLAGSMITH_ENVIRONMENT: ${{ vars.FLAGSMITH_STAGING_ENV_KEY }}
+        run: |
+          flagsmith evaluate release_ready --no-input --test
+          flagsmith flag list --no-input --jq '[.[] | {feature: .feature, enabled: .enabled, value: .value}]'

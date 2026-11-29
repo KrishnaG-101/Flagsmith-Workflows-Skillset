@@ -1,24 +1,40 @@
 # Flagsmith Workflows Skillset
 
-Portable, token-efficient **Agent Skills** (`agentskills.io` / `skills.sh` compatible) that guide coding agents through **complete end-to-end Flagsmith CLI v2+ workflows** — from safe feature rollouts and A/B experiments to incident kill-switches, flag debt cleanup, and provider migrations.
+Portable **Agent Skills** (`agentskills.io` / `skills.sh` compatible) that guide AI coding agents through **end-to-end Flagsmith CLI (`v2+`) workflows**—from safe canary rollouts and A/B experiments to incident triage, flag debt cleanup, environment promotion, CI/CD gates, and governance audits.
 
-Built for **Toggle Wars: The Flagsmith Experimentation Hackathon (Track 4 — Flagsmith Agent Skills)** and designed to run on **Antigravity**, **Claude Code**, **Cursor**, **GitHub Copilot**, **Gemini CLI**, and **Codex**.
-
----
-
-## Included End-to-End Skills
-
-| Skill | Workflow Scope | Key Flagsmith CLI Commands | Built-In Safety Guardrails |
-| :--- | :--- | :--- | :--- |
-| [`flagsmith-safe-rollout`](skills/flagsmith-safe-rollout/SKILL.md) | Feature creation → defensive SDK code → local evaluation → canary segment rollout → prod approval → rollback | `auth status`, `config`, `environment list`, `feature create`, `segment create`, `flag enable/update`, `evaluate --test` | Environment classification (`PROTECTED` on prod), weight sum validation, explicit human approval gate, 1-command rollback |
-| [`flagsmith-debt-cleanup`](skills/flagsmith-debt-cleanup/SKILL.md) | Stale/orphaned audit → dead-code unwrapping → test verification → `gh pr create` → post-deploy archive | `feature list --jq`, `flag list --jq`, `flag list --feature`, `feature update --archive` | Protects long-lived/kill-switch flags, reversible `--archive` (never hard delete), blocks archiving before PR merge/deploy |
-| [`flagsmith-incident-triage`](skills/flagsmith-incident-triage/SKILL.md) | Symptom/git trace → live state & override inspection → `evaluate` reproduction → kill-switch → incident issue | `flag get`, `flag list --feature`, `evaluate --identity`, `flag disable`, `flag delete --segment`, `environment document --jq`, `api` | Pre-mitigation snapshot, explicit human approval before prod kill-switch, post-mitigation `evaluate` check, restore command |
-| [`flagsmith-experiment-rollout`](skills/flagsmith-experiment-rollout/SKILL.md) | Plain-English hypothesis → offline variant dry-run → multivariate split → deterministic bucketing → 100% winner rollout | `feature create --variants`, `flag update --weight`, `segment create`, `evaluate --identity`, `api .../experiments/` | Offline variant split validation (`sum == 100`), approval gate before provisioning and before prod winner promotion |
-| [`flagsmith-flag-migration`](skills/flagsmith-flag-migration/SKILL.md) | Inventory env-vars & competitor SDKs → idempotent Flagsmith provisioning → defensive refactor → parity check | `feature list --include-archived`, `feature create`, `segment create`, `flag enable/update`, `evaluate --test` | Duplicate-safe provisioning, stages in Development first, preserves legacy fallback defaults until prod parity verified |
+Designed to work across **Antigravity**, **Claude Code**, **Cursor**, **GitHub Copilot**, **Gemini CLI**, and **Codex**.
 
 ---
 
-## Setup Steps
+## Skills Catalog (12 End-to-End Workflows)
+
+### Release & Feature Lifecycle
+| Skill | Workflow Scope | Key Flagsmith CLI Commands |
+| :--- | :--- | :--- |
+| [`flagsmith-safe-rollout`](skills/flagsmith-safe-rollout/SKILL.md) | Feature creation → defensive SDK code → local evaluation → canary segment rollout → production approval gate → instant rollback | `feature create`, `segment create`, `flag enable/update`, `evaluate --test` |
+| [`flagsmith-debt-cleanup`](skills/flagsmith-debt-cleanup/SKILL.md) | Stale/orphaned audit → dead-code unwrapping → test verification → `gh pr create` → post-deploy archive | `feature list`, `flag list`, `flag list --feature`, `feature update --archive` |
+| [`flagsmith-incident-triage`](skills/flagsmith-incident-triage/SKILL.md) | Symptom & git trace → live override & audit inspection → `evaluate` reproduction → kill-switch → follow-up issue | `flag get`, `flag list --feature`, `evaluate --identity`, `flag disable`, `api` |
+| [`flagsmith-flag-migration`](skills/flagsmith-flag-migration/SKILL.md) | Inventory env-vars & competitor SDKs (LaunchDarkly, Unleash, PostHog, Statsig, Split) → idempotent provisioning → refactor → parity check | `feature list --include-archived`, `feature create`, `segment create`, `evaluate --test` |
+
+### Experimentation, Targeting & Configuration
+| Skill | Workflow Scope | Key Flagsmith CLI Commands |
+| :--- | :--- | :--- |
+| [`flagsmith-experiment-rollout`](skills/flagsmith-experiment-rollout/SKILL.md) | Plain-English hypothesis → offline variant validation → multivariate split → deterministic bucketing checks → 100% winner rollout | `feature create --variants`, `flag update --weight`, `evaluate --identity`, `api` |
+| [`flagsmith-segment-targeting`](skills/flagsmith-segment-targeting/SKILL.md) | Nested `ALL`/`ANY`/`NONE` + `PERCENTAGE_SPLIT` rules → segment overrides → override priority ordering → multi-trait verification | `segment list/get/create/update`, `flag update --segment`, `flag reorder`, `evaluate --trait` |
+| [`flagsmith-remote-config`](skills/flagsmith-remote-config/SKILL.md) | Typed dynamic config (`string`, `integer`, `boolean`, JSON) → offline validation → staged update → instant rollback card | `feature get`, `flag get/update --value --type`, `evaluate` |
+
+### Environments, CI/CD & Governance
+| Skill | Workflow Scope | Key Flagsmith CLI Commands |
+| :--- | :--- | :--- |
+| [`flagsmith-env-promotion`](skills/flagsmith-env-promotion/SKILL.md) | Cross-environment drift diff (`Development → Staging → Production`) → preview env cloning → confirmed promotion & rollback plan | `environment list/clone`, `flag list`, `flag update`, `evaluate` |
+| [`flagsmith-ci-cd-gates`](skills/flagsmith-ci-cd-gates/SKILL.md) | Headless `FLAGSMITH_API_KEY` / `--no-input` auth → deploy assertions → PR flag snapshots → GitHub Actions workflow template | `config --no-input`, `evaluate --test`, `evaluate --js`, `flag list` |
+| [`flagsmith-local-eval-bootstrap`](skills/flagsmith-local-eval-bootstrap/SKILL.md) | Server-side SDK keys → local-evaluation environment document → SSR/edge hydration state → offline fallback checks | `environment key list/create`, `environment document`, `evaluate --js` |
+| [`flagsmith-project-onboarding`](skills/flagsmith-project-onboarding/SKILL.md) | Org/project creation with naming regex → `Development` binding → `.gitignore` secret hygiene → first-flag smoke test | `organisation list`, `project create`, `environment create`, `init`, `config` |
+| [`flagsmith-audit-compliance`](skills/flagsmith-audit-compliance/SKILL.md) | Cross-env governance check → undocumented features, prod identity overrides, server key hygiene & audit logs → compliance report | `environment list`, `environment key list`, `feature list`, `flag list --identities`, `api` |
+
+---
+
+## Setup & Installation
 
 ### 1. Install Flagsmith CLI (`v2.0.0+`)
 
@@ -39,70 +55,50 @@ curl -fsSL https://get.flagsmith.com | sh
 
 ### 2. Authenticate & Bind a Project
 
-Create a free account at [app.flagsmith.com](https://app.flagsmith.com) (or point `--api-url` / `FLAGSMITH_API_URL` at a self-hosted instance), then run:
+Log in against [app.flagsmith.com](https://app.flagsmith.com) (or set `--api-url` / `FLAGSMITH_API_URL` for a self-hosted instance) and bind your repository to `Development`:
 
 ```bash
 flagsmith login
 flagsmith init
 ```
 
-`flagsmith init` writes a non-secret `flagsmith.json` binding your directory to an organisation, project, and default environment.
+`flagsmith init` creates a non-secret `flagsmith.json` linking your directory to a Flagsmith project and default environment.
 
-### 3. Install These Skills Into Your Agent
+### 3. Install Skills Into Your Agent
 
-Using `npx skills` (`skills.sh`):
+Install all 12 skills or pick individual self-contained skills via `npx skills`:
+
 ```bash
-# Install all 5 skills
+# Install the complete skillset
 npx skills add KrishnaG-101/Flagsmith-Workflows-Skillset --all
 
-# Or install a single self-contained skill
+# Install a single skill
 npx skills add KrishnaG-101/Flagsmith-Workflows-Skillset --skill flagsmith-safe-rollout
 ```
 
-Or copy any `skills/<skill-name>/` directory into `.agents/skills/` (workspace) or `~/.agents/skills/` (global). Claude Code users can also add this repository via `/plugin marketplace add KrishnaG-101/Flagsmith-Workflows-Skillset` (configured in `.claude-plugin/marketplace.json`).
+Alternatively, copy any `skills/<skill-name>/` directory into `.agents/skills/` (project) or `~/.agents/skills/` (global), or add this repository in Claude Code via:
+
+```bash
+/plugin marketplace add KrishnaG-101/Flagsmith-Workflows-Skillset
+```
 
 ---
 
-## How Flagsmith Was Used & Architecture
+## Production Safety Model
 
-1. **CLI-First Execution (`Flagsmith/flagsmith-cli` v2.0.0):** Every skill drives the next-generation Go CLI (`feature`, `flag`, `segment`, `environment`, `evaluate`, `api`, `auth`, `config`, `init`) rather than brittle manual dashboard clicks.
-2. **3-Tier Progressive Disclosure:**
-   - **Level 1 (Discovery):** Compact YAML frontmatter (`name` + third-person `description` triggers).
-   - **Level 2 (Instructions):** Concise `<110`-line `SKILL.md` workflows.
-   - **Level 3 (On-Demand):** Detailed JSON schemas & SDK snippets in `references/`, templates in `assets/`, and zero-dependency Python 3 helpers in `scripts/`.
-3. **Production Safety Model:**
-   - Environment protection checks flag `Production` / `prod` / `live` / `main` environments before any write.
-   - Mandatory human-in-the-loop approval gates precede production mutations and experiment provisioning.
-   - Reversible actions (`--archive` over `delete`, ready-to-run rollback commands, post-change `flagsmith evaluate` verification).
+- **Non-production defaults:** Skills expect `flagsmith.json` to target `Development`, never `Production`.
+- **Protected environment gates:** Any environment matching `prod`, `production`, `live`, or `main` triggers an explicit diff review and requires human confirmation before `--yes` or write mutations are executed.
+- **Reversible operations:** Cleanup workflows use `flagsmith feature update --archive` only after code is merged and deployed, and rollout/promotion workflows emit single-command rollbacks alongside `flagsmith evaluate` verification checks.
 
 ---
 
-## Token-Efficiency Benchmarks
+## Validation
 
-Run the built-in validator and token estimator anytime:
+Validate all skill manifests, YAML frontmatter, line budgets, and relative links locally:
 
 ```bash
 python scripts/validate_skills.py
-python scripts/benchmark_tokens.py
-# Or include live authenticated Flagsmith CLI comparisons:
-python scripts/benchmark_tokens.py --live
 ```
-
-Observed output from `python scripts/benchmark_tokens.py --live`:
-
-- **Total Level 1 startup discovery footprint (all 5 skills):** `~850 tokens` (`157–187` tokens/skill)
-- **Level 2 activated `SKILL.md` footprint:** `896–1,306 tokens` (`77–106` lines/skill)
-- **CLI `--json --jq` output reduction:**
-  - `flag list` (25-flag simulated workspace): `3,236 tokens → 417 tokens` (**87.1% reduction**)
-  - `environment document` single-flag slice: `2,116 tokens → 22 tokens` (**99.0% reduction**)
-  - Live Flagsmith Cloud (`flag list` / `feature list`): **75.4% – 81.2% reduction** even on a single-feature project
-
----
-
-## Verification & Testing
-
-- **Tested Agent & Model:** Antigravity IDE with **Gemini 4 Hydrogen (High)**
-- **Spec Validation:** Verified via `python scripts/validate_skills.py` (checks `agentskills.io` frontmatter rules, directory matching, `<500`-line limit, third-person descriptions, and relative links).
 
 ---
 

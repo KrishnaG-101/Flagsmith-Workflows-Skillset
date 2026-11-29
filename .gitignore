@@ -1,10 +1,14 @@
-# Local working notes & downloaded CLI ref (not part of published skills)
+# Local working notes & CLI reference cache
 .context/
 
-# Flagsmith local context / secrets
+# Flagsmith local context, secrets & temporary artifacts
 .env
 .env.*
 flagsmith.json
+flagsmith-env-doc.json
+flagsmith-state.json
+*.tmp.json
+.demo-*.json
 
 # Python / OS / Editor
 __pycache__/

@@ -1,16 +1,16 @@
 {
   "name": "flagsmith-workflows-skillset",
   "owner": {
-    "name": "Flagsmith Workflows Contributors"
+    "name": "KrishnaG-101"
   },
   "metadata": {
-    "description": "End-to-end Agent Skills for Flagsmith CLI v2+ covering safe rollouts, flag debt cleanup, incident triage, experimentation, and migrations.",
-    "version": "1.0.0"
+    "description": "End-to-end Agent Skills for the Flagsmith CLI v2+ covering feature rollouts, debt cleanup, incident triage, experimentation, targeting, environment promotion, CI/CD, and governance.",
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "flagsmith-workflows",
-      "description": "Complete lifecycle Agent Skills powered by the Flagsmith CLI with token-efficient --jq projections and production safety gates.",
+      "description": "Production-safe lifecycle Agent Skills powered by the Flagsmith CLI.",
       "source": "./skills"
     }
   ]
