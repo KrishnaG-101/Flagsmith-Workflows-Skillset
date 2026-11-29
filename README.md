@@ -53,13 +53,13 @@ flagsmith init
 Using `npx skills` (`skills.sh`):
 ```bash
 # Install all 5 skills
-npx skills add <your-github-username>/Flagsmith-Workflows-Skillset --all
+npx skills add KrishnaG-101/Flagsmith-Workflows-Skillset --all
 
 # Or install a single self-contained skill
-npx skills add <your-github-username>/Flagsmith-Workflows-Skillset --skill flagsmith-safe-rollout
+npx skills add KrishnaG-101/Flagsmith-Workflows-Skillset --skill flagsmith-safe-rollout
 ```
 
-Or copy any `skills/<skill-name>/` directory into `.agents/skills/` (workspace) or `~/.agents/skills/` (global). Claude Code users can also add this repository via `.claude-plugin/marketplace.json`.
+Or copy any `skills/<skill-name>/` directory into `.agents/skills/` (workspace) or `~/.agents/skills/` (global). Claude Code users can also add this repository via `/plugin marketplace add KrishnaG-101/Flagsmith-Workflows-Skillset` (configured in `.claude-plugin/marketplace.json`).
 
 ---
 
