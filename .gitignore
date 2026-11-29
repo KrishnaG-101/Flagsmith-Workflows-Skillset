@@ -1,0 +1,14 @@
+# Local working notes & downloaded CLI ref (not part of published skills)
+.context/
+
+# Flagsmith local context / secrets
+.env
+.env.*
+flagsmith.json
+
+# Python / OS / Editor
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db
